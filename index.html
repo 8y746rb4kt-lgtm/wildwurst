@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Würz deine Wildwurst</title>
+<meta name="theme-color" content="#283224">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wildwurst">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--gruen:#283224;--rot:#932f27;--creme:#faf9f4;--beige:#f0ece1;--braun:#3a2a22;--linie:#d3ccba;--grau:#5c5a52;
+ --serif:Georgia,"Noto Serif",serif;--sans:Arial,Helvetica,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:#26261f;font:17px/1.45 var(--serif)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+#app{max-width:720px;margin:auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
+.kopf{position:sticky;top:0;z-index:5;background:var(--gruen);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:10px;align-items:center}
+.kopf button{background:none;border:1px solid #ffffff70;border-radius:4px;color:#fff;min-height:44px;padding:0 12px;font:bold 14px var(--sans)}
+.kopf b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titel{background:#fff;border:2px solid var(--gruen);padding:8px;margin-bottom:20px}
+.titel>div{border:1px solid var(--rot);padding:14px 10px;text-align:center}
+.titel img{width:min(100%,330px);height:auto}
+.ober{font:bold 12px var(--sans);letter-spacing:.12em;color:var(--rot);text-transform:uppercase}
+h1{font-size:clamp(23px,7vw,34px);line-height:1.15;margin:8px 0;color:var(--gruen);text-transform:uppercase}
+h2{font-size:20px;line-height:1.25;color:var(--gruen);text-transform:uppercase;border-bottom:2px solid var(--gruen);padding-bottom:7px;margin:28px 0 8px}
+i,.unter{color:var(--grau);font-style:italic}
+.unter{margin:0 0 12px;font-size:16px}
+.feld{margin:0 0 16px;border:0;padding:0;min-width:0}
+.feld>label,.feld>legend{display:block;font:bold 13px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--gruen);margin-bottom:6px;padding:0}
+input[type=text],input[type=date],input[type=search],textarea{width:100%;min-height:48px;border:1px solid #928b78;border-radius:4px;background:#fff;padding:10px 12px;-webkit-appearance:none;appearance:none}
+textarea{min-height:84px;resize:vertical;display:block}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl label{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 14px 6px 10px;background:#fff;border:1px solid var(--linie);border-radius:4px}
+.wahl label:has(:checked){border-color:var(--gruen);background:var(--beige);box-shadow:inset 0 0 0 1px var(--gruen)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--gruen);flex:none;margin:0}
+.nach{margin-top:8px}
+.info{background:var(--beige);border-left:5px solid var(--rot);padding:12px 14px;margin:16px 0;font-size:16px}
+.info ul{margin:6px 0 0;padding-left:20px}
+details{border:1px solid var(--linie);background:#fff;margin-bottom:10px}
+summary{background:var(--gruen);color:#fff;font-weight:bold;padding:13px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:nth-child(2){flex:1}
+summary .zahl{font:bold 14px var(--sans);background:#fff;color:var(--gruen);border-radius:12px;padding:2px 9px}
+summary .nr{font:bold 14px var(--sans);border:1px solid #fff;padding:2px 8px}
+details>.unter{padding:12px 12px 0}
+.zeile{display:flex;align-items:center;gap:8px;border-top:1px solid #e6e1d3;padding:3px 10px}
+.zeile:nth-child(odd){background:#f8f7f1}
+.zeile label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;overflow-wrap:anywhere}
+.zeile .g{width:84px;min-height:42px;text-align:right;padding:6px 8px}
+.zeile .weg{min-width:44px;min-height:44px;border:0;background:none;color:var(--rot);font:bold 20px var(--sans)}
+.knopf{display:block;width:100%;min-height:52px;border:2px solid var(--gruen);background:var(--gruen);color:#fff;border-radius:4px;font:bold 16px var(--sans);margin:10px 0;padding:10px}
+.knopf.hell{background:#fff;color:var(--gruen)}
+.knopf:disabled{opacity:.45;cursor:not-allowed}
+.karte{background:#fff;border:1px solid var(--linie);margin-bottom:12px}
+.karte .auf{display:block;width:100%;text-align:left;background:none;border:0;padding:14px}
+.karte .auf b{display:block;font-size:19px;color:var(--gruen);overflow-wrap:anywhere}
+.karte .fuss{display:flex;border-top:1px solid var(--linie)}
+.karte .fuss button{flex:1;min-height:46px;border:0;background:none;font:bold 14px var(--sans);color:var(--gruen)}
+.karte .fuss button+button{border-left:1px solid var(--linie);color:var(--rot)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:var(--gruen);color:#fff;font:bold 13px var(--sans);text-align:left;padding:10px;text-transform:uppercase}
+td{border:1px solid var(--linie);padding:9px 10px;overflow-wrap:anywhere}
+td+td,th+th{text-align:right;white-space:nowrap}
+.fehlt{color:var(--rot);font-style:italic}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:2px solid var(--gruen);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-width:0;min-height:58px;border:0;background:none;font:bold 12px var(--sans);padding:4px 1px;color:var(--grau)}
+nav button span{display:block;font-size:18px;margin-bottom:2px}
+nav button[aria-current]{background:var(--gruen);color:#fff}
+#vorschau{width:100%;height:auto;display:block;border:1px solid var(--linie);background:#fff}
+#druck{display:none}
+@media print{
+ html,body{background:#fff;margin:0;padding:0}
+ body>*{display:none!important}
+ body>#druck{display:block!important;font:16pt var(--serif)}
+ #druck img{display:block;width:210mm;height:147.5mm}
+}
+</style>
+<style id="seite"></style>
+</head>
+<body>
+<div id="app"></div>
+<div id="druck">Bitte zuerst im Reiter „Etikett“ die Allergene bestätigen.</div>
+<script>
+'use strict';
+// ---------- Inhalte aus dem Eventheft ----------
+const ABSCHNITTE = [
+ ['Wildklassiker & Waldgewürze','Aromatisch, waldig und herzhaft – klassisch abgestimmt auf Reh und Wildschwein.',
+  ['Wacholderbeeren','Schwarzer Pfeffer','Weißer Pfeffer','Piment','Lorbeer','Majoran','Thymian','Rosmarin','Salbei','Wilder Majoran / Dost','Kümmel','Koriandersaat','Fenchelsaat','Muskatnuss','Macis (Muskatblüte)','Nelken','Knoblauch','Zwiebel','Senfkörner*','Paprika edelsüß','Geräuchertes Paprikapulver','Steinsalz']],
+ ['Pilze, Nüsse & herzhafte Zutaten','Nüsse, Käse und Speck verändern Textur, Bindung und Fettgehalt. Allergene bitte deutlich kennzeichnen.',
+  ['Steinpilzpulver','Getrocknete Steinpilze','Champignons, getrocknet','Pfifferlinge, getrocknet','Schwarzer Knoblauch','Röstzwiebeln*','Zwiebelgranulat','Maronen / Esskastanien','Getrocknete Tomaten','Haselnüsse*','Walnüsse*','Pistazien*','Kürbiskerne','Parmesan*','Bergkäse*','Geräucherter Speck','Baconwürfel','Schwarze Oliven']],
+ ['Fruchtig, herb & leicht süß','Fruchtige Akzente sparsam einsetzen, damit der edle Eigengeschmack des Wildes erhalten bleibt.',
+  ['Getrocknete Cranberrys','Preiselbeeren, getrocknet','Getrocknete Kirschen','Getrocknete Pflaumen','Getrocknete Aprikosen','Apfelwürfel, getrocknet','Orangenschale','Zitronenschale','Hagebutte, getrocknet','Wacholder + Orange','Honig','Ahornsirup','Apfelsaft-Konzentrat','Rotweinreduktion*']],
+ ['Scharf & rauchig','Sehr scharfe Zutaten separat und sparsam dosieren. Beim Verarbeiten von Chili bitte Handschuhe tragen.',
+  ['Chiliflocken','Cayennepfeffer','Chipotle','Ancho-Chili','Geräucherte Chili','Jalapeño, getrocknet','Habanero*']],
+ ['International & ungewöhnlich','Für mutige Entdecker – weltweite Gewürznoten, die Wildfleisch überraschend neu in Szene setzen.',
+  ['Ras el Hanout','Baharat','Fünf-Gewürze-Pulver','Kreuzkümmel','Kardamom','Zimt','Sternanis','Sumach',"Za'atar",'Gochugaru','Schwarzer Pfeffer, grob','Trüffel, getrocknet','Szechuanpfeffer','Meerrettichpulver','Ingwer','Senfpulver*','Koriandergrün, getrocknet','Zitronengras','Miso*','Espresso-Pulver','Ungesüßtes Kakaopulver','Lapsang-Souchong-Tee','Lavendel, sparsam']]
+];
+const ALLERGENE = ['Senf','Nüsse','Milch/Käse','Soja','Gluten','Alkohol'];
+const ENTHAELT = {'Senfkörner':['Senf'],'Senfpulver':['Senf'],'Haselnüsse':['Nüsse'],'Walnüsse':['Nüsse'],'Pistazien':['Nüsse'],
+ 'Parmesan':['Milch/Käse'],'Bergkäse':['Milch/Käse'],'Röstzwiebeln':['Gluten'],'Miso':['Soja','Gluten'],'Rotweinreduktion':['Alkohol'],"Za'atar":['Sesam']};
+const mischung = 'Gewürzmischung – auf der Packung nach Senf, Sellerie, Sesam und Gluten schauen';
+const schwefel = 'kann geschwefelt sein (Sulfite) – Packung prüfen';
+const PRUEFEN = {'Ras el Hanout':mischung,'Baharat':mischung,'Fünf-Gewürze-Pulver':mischung,"Za'atar":'enthält meist Sesam, steht deshalb unter „Sonstiges“',
+ 'Röstzwiebeln':'meist mit Weizenmehl – Packung prüfen','Miso':'oft auch mit Gerste (Gluten) – Packung prüfen','Rotweinreduktion':'Wein enthält meist Sulfite – bei Bedarf unter „Sonstiges“ eintragen',
+ 'Geräucherter Speck':'Packung auf Zusätze prüfen','Baconwürfel':'Packung auf Zusätze prüfen','Getrocknete Tomaten':schwefel,'Getrocknete Cranberrys':schwefel,'Getrocknete Kirschen':schwefel,
+ 'Getrocknete Pflaumen':schwefel,'Getrocknete Aprikosen':schwefel,'Apfelwürfel, getrocknet':schwefel};
+const FLEISCH = ['Reh','Wildschwein','Reh + Wildschwein','anderes'];
+const MENGEN = [['250','250 g'],['500','500 g'],['1000','1 kg'],['eigene','eigene Menge']];
+const SCHAERFE = ['Mild','Mittel','Scharf','Sehr scharf','Extrem'];
+const PROFIL = ['Waldig','Würzig','Fruchtig','Rauchig','Exotisch','Experimentell'];
+const AWARDS = ['Beste Wildwurst','Mutigste Kombination','Waldmeister-Award','Publikumsliebling'];
+const NOTIZEN = [['geruch','Geruch (Aroma & Würze)'],['geschmack','Geschmack (Balance & Wildnote)'],['textur','Textur & Saftigkeit'],['aendern','Das würde ich beim nächsten Mal ändern']];
+const REITER = [['start','Start','1'],['zutaten','Zutaten','2'],['mischung','Mischung','3'],['verkosten','Verkosten','4'],['etikett','Etikett','5']];
+const ohneStern = s => s.replace(/\*$/,'');
+
+// ---------- Speicher ----------
+const SCHLUESSEL = 'wildwurst.rezepte.v1';
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const heute = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const leer = () => ({id:neueId(),name:'',datum:heute(),kreation:'',fleisch:'',fleischText:'',menge:'',mengeText:'',zutaten:{},eigene:[],
+  schaerfe:'',profil:[],allergene:{},hinweise:'',geprueft:false,mitMengen:true,notizen:{},awards:[]});
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const text = (v,n=200) => typeof v === 'string' ? v.slice(0,n) : '';
+const liste = (v,erlaubt) => Array.isArray(v) ? erlaubt.filter(x => v.includes(x)) : [];
+// Bringt gespeicherte oder eingelesene Rezepte immer in eine saubere Form
+function saubern(x){
+  x = obj(x); const r = leer();
+  r.id = text(x.id,40) || r.id; r.name = text(x.name,60); r.datum = /^\d{4}-\d\d-\d\d$/.test(x.datum) ? x.datum : ''; r.kreation = text(x.kreation,60);
+  r.fleisch = FLEISCH.includes(x.fleisch) ? x.fleisch : ''; r.fleischText = text(x.fleischText,30);
+  r.menge = MENGEN.some(m => m[0] === x.menge) ? x.menge : ''; r.mengeText = text(x.mengeText,8);
+  for (const a of ABSCHNITTE) for (const s of a[2]) { const n = ohneStern(s), z = obj(x.zutaten)[n]; if (z) r.zutaten[n] = {an:!!z.an,g:text(z.g,8)}; }
+  r.eigene = (Array.isArray(x.eigene) ? x.eigene : []).map(e => ({id:text(obj(e).id,40) || neueId(),name:text(obj(e).name,50),g:text(obj(e).g,8)}));
+  r.schaerfe = SCHAERFE.includes(x.schaerfe) ? x.schaerfe : ''; r.profil = liste(x.profil,PROFIL); r.awards = liste(x.awards,AWARDS);
+  for (const a of ALLERGENE) if (typeof obj(x.allergene)[a] === 'boolean') r.allergene[a] = x.allergene[a];
+  r.hinweise = text(x.hinweise,120); r.geprueft = x.geprueft === true; r.mitMengen = x.mitMengen !== false;
+  for (const [k] of NOTIZEN) r.notizen[k] = text(obj(x.notizen)[k],2000);
+  return r;
+}
+let rezepte = [], r = null, reiter = 'start', offen = new Set([0]), gewarnt = false;
+try { const d = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (Array.isArray(d)) rezepte = d.map(saubern); } catch {}
+function speichern(){
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(rezepte)); }
+  catch { if (!gewarnt) { gewarnt = true; alert('Achtung: Dieses Handy lässt gerade kein Speichern zu (vielleicht privater Modus). Deine Eingaben gehen beim Schließen verloren.'); } }
+}
+
+// ---------- Papier: A5, oder A4 mit dem Etikett in echter A5-Größe oben ----------
+let papier = 'A5'; try { if (localStorage.getItem('wildwurst.papier') === 'A4') papier = 'A4'; } catch {}
+function papierSetzen(w){
+  papier = w; try { localStorage.setItem('wildwurst.papier',w); } catch {}
+  document.getElementById('seite').textContent = '@page{size:' + (w === 'A4' ? 'A4 portrait' : 'A5 landscape') + ';margin:0}';
+}
+papierSetzen(papier);
+// Safari auf iPhone/iPad ignoriert Seitengrößen, dort wird die fertige PDF gedruckt
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+// ---------- Helfer ----------
+function el(tag, attr = {}, ...kinder){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attr)) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+  }
+  e.append(...kinder.flat().filter(k => k != null && k !== false)); return e;
+}
+const zahl = s => { const n = parseFloat(String(s).replace(',','.')); return Number.isFinite(n) ? n : 0; };
+const schoen = n => (Math.round(n*100)/100).toLocaleString('de-DE');
+const nurZahl = s => { s = s.replace(/[^\d.,]/g,'').replace(/\./g,','); const i = s.indexOf(','); return (i < 0 ? s : s.slice(0,i+1) + s.slice(i+1).replace(/,/g,'')).slice(0,8); };
+const datumText = d => d ? d.split('-').reverse().join('.') : '';
+const mengeGramm = () => r.menge === 'eigene' ? zahl(r.mengeText) : zahl(r.menge);
+function gewaehlt(){
+  const l = [];
+  for (const a of ABSCHNITTE) for (const s of a[2]) { const n = ohneStern(s), z = r.zutaten[n]; if (z && z.an) l.push({name:n,g:zahl(z.g)}); }
+  for (const e of r.eigene) if (e.name.trim()) l.push({name:e.name.trim(),g:zahl(e.g),eigen:true});
+  return l;
+}
+const automatisch = () => new Set(gewaehlt().flatMap(z => z.eigen ? [] : ENTHAELT[z.name] || []));
+const hatAllergen = (a,auto = automatisch()) => r.allergene[a] ?? auto.has(a);
+const sonstiges = () => [automatisch().has('Sesam') && !/sesam/i.test(r.hinweise) ? 'Sesam' : '', r.hinweise.trim()].filter(Boolean).join(', ');
+// Neue Zutaten: Bestätigung und abgewählte Allergene zurücksetzen, damit nichts übersehen wird
+function zutatGeaendert(){ r.geprueft = false; for (const a of ALLERGENE) if (r.allergene[a] === false) delete r.allergene[a]; speichern(); }
+
+function feldText(titel, wert, setzen, attr = {}){
+  const id = 'f' + neueId();
+  return el('div',{className:'feld'}, el('label',{htmlFor:id},titel),
+    el(attr.lang ? 'textarea' : 'input',{id,...(attr.lang ? {} : {type:attr.type || 'text'}),maxLength:attr.max || 60,autocomplete:'off',value:wert,oninput:e => { setzen(e.target.value); speichern(); }}));
+}
+function auswahl(titel, optionen, istAn, setzen, mehrfach){
+  const name = 'n' + neueId();
+  return el('fieldset',{className:'feld'}, el('legend',{},titel), el('div',{className:'wahl'}, optionen.map(o => {
+    const [wert,beschr] = Array.isArray(o) ? o : [o,o];
+    return el('label',{}, el('input',{type:mehrfach ? 'checkbox' : 'radio',name,checked:istAn(wert),onchange:e => { setzen(wert,e.target.checked); speichern(); }}), beschr);
+  })));
+}
+const umschalten = (feld,w,an) => { r[feld] = r[feld].filter(x => x !== w); if (an) r[feld].push(w); };
+const gramm = (name,wert,setzen) => [el('input',{type:'text',className:'g',inputMode:'decimal',value:wert,'aria-label':'Menge ' + name + ' in Gramm',
+  oninput:e => { e.target.value = nurZahl(e.target.value); setzen(e.target.value); }}), 'g'];
+
+// ---------- Seiten ----------
+const app = document.getElementById('app'), druck = document.getElementById('druck'), LEERDRUCK = druck.textContent;
+function zeigen(nachOben = true){
+  document.querySelectorAll('body>.kopf,body>nav').forEach(e => e.remove());
+  druck.textContent = LEERDRUCK;
+  app.replaceChildren(...(r ? SEITEN[reiter]() : uebersicht()).filter(Boolean));
+  if (r) {
+    app.before(el('header',{className:'kopf'}, el('button',{onclick:() => { r = null; zeigen(); }},'‹ Rezepte'), el('b',{id:'kopfname'}, r.kreation || 'Neue Kreation')));
+    app.after(el('nav',{'aria-label':'Schritte'}, REITER.map(([k,t,s]) => {
+      const b = el('button',{onclick:() => { reiter = k; zeigen(); }}, el('span',{'aria-hidden':'true'},s), t);
+      if (k === reiter) b.setAttribute('aria-current','page'); return b; })));
+    if (reiter === 'etikett') etikettNeu();
+  }
+  if (nachOben) scrollTo(0,0);
+}
+const weiter = (k,t) => el('button',{className:'knopf',onclick:() => { reiter = k; zeigen(); }}, t + ' ›');
+const oeffnen = x => { r = x; reiter = 'start'; offen = new Set([0]); zeigen(); };
+
+function uebersicht(){
+  const installiert = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const datei = el('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:einlesen});
+  return [
+    el('div',{className:'titel'}, el('div',{}, el('div',{className:'ober'},'Handwerkliches Wild-Wurst-Labor'),
+      el('img',{src:'logo.png',alt:'Brady Butchery',width:512,height:341}), el('h1',{},'Würz deine Wildwurst'),
+      el('i',{},'Dein persönliches Rezeptbuch für Reh, Wildschwein und kreative Wild-Mischungen'))),
+    el('button',{className:'knopf',onclick:() => { const n = leer(); n.name = rezepte[0]?.name || ''; rezepte.unshift(n); speichern(); oeffnen(n); }},'+ Neue Wildwurst'),
+    el('h2',{},'Meine Rezepte'),
+    ...(rezepte.length ? rezepte.map(x => el('article',{className:'karte'},
+      el('button',{className:'auf',onclick:() => oeffnen(x)}, el('b',{},x.kreation || 'Noch ohne Namen'), el('i',{},[x.name,datumText(x.datum),x.fleisch === 'anderes' ? x.fleischText : x.fleisch].filter(Boolean).join(' • '))),
+      el('div',{className:'fuss'},
+        el('button',{onclick:() => { const k = saubern({...JSON.parse(JSON.stringify(x)),id:'',datum:heute(),geprueft:false,awards:[],notizen:{}}); k.kreation = ((x.kreation || 'Kreation').slice(0,52) + ' (Kopie)'); rezepte.unshift(k); speichern(); zeigen(); }},'Kopieren'),
+        el('button',{onclick:() => { if (confirm('„' + (x.kreation || 'Noch ohne Namen') + '“ endgültig löschen?')) { rezepte = rezepte.filter(y => y !== x); speichern(); zeigen(false); } }},'Löschen'))))
+      : [el('p',{className:'unter'},'Noch leer. Zeit für deine erste Wildwurst!')]),
+    !installiert && el('div',{className:'info'}, el('b',{},'Als App aufs Handy: '), 'iPhone: in Safari auf „Teilen“, dann „Zum Home-Bildschirm“. Android: im Chrome-Menü (drei Punkte) „Zum Startbildschirm hinzufügen“. Mach das am besten, bevor du Rezepte anlegst.'),
+    el('h2',{},'Sicherung'), el('p',{className:'unter'},'Deine Rezepte liegen nur auf diesem Handy. Mit einer Sicherung kannst du sie aufheben oder auf ein anderes Handy übertragen.'),
+    el('button',{className:'knopf hell',disabled:!rezepte.length,onclick:() => abgeben(new File([JSON.stringify({wildwurst:1,rezepte})],'Wildwurst-Sicherung-' + heute() + '.json',{type:'application/json'}))},'Rezepte sichern'),
+    el('button',{className:'knopf hell',onclick:() => datei.click()},'Sicherung einlesen'), datei];
+}
+async function einlesen(e){
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.wildwurst !== 1 || !Array.isArray(d.rezepte)) throw 0;
+    const da = new Set(rezepte.map(x => x.id)), neu = d.rezepte.filter(x => x && typeof x === 'object' && !Array.isArray(x)).map(saubern).filter(x => !da.has(x.id));
+    rezepte = [...neu,...rezepte]; speichern(); zeigen(); alert(neu.length + ' Rezept(e) eingelesen. Bereits vorhandene bleiben unverändert.');
+  } catch { alert('Das ist keine passende Wildwurst-Sicherung.'); }
+}
+
+const SEITEN = {
+  start(){
+    const extraF = el('div',{className:'nach',hidden:r.fleisch !== 'anderes'}, feldText('Welches Fleisch?',r.fleischText,v => r.fleischText = v,{max:30}));
+    const extraM = el('div',{className:'nach zeile',hidden:r.menge !== 'eigene'}, el('span',{},'Eigene Menge:'), gramm('Fleisch',r.mengeText,v => { r.mengeText = v; speichern(); }));
+    if (extraM.hidden) extraM.style.display = 'none';
+    const trichinen = el('div',{className:'info',hidden:!r.fleisch.includes('Wildschwein')}, el('b',{},'Wildschwein: '),'Vor dem Verzehr muss eine amtliche Trichinenuntersuchung mit negativem Ergebnis vorliegen.');
+    const f = auswahl('Fleischauswahl',FLEISCH,w => r.fleisch === w,w => { r.fleisch = w; extraF.hidden = w !== 'anderes'; trichinen.hidden = !w.includes('Wildschwein'); });
+    const m = auswahl('Fleischmenge',MENGEN,w => r.menge === w,w => { r.menge = w; extraM.style.display = w === 'eigene' ? '' : 'none'; extraM.hidden = false; });
+    return [
+      feldText('Name / Team',r.name,v => r.name = v), feldText('Datum',r.datum,v => r.datum = v,{type:'date'}),
+      feldText('Name deiner Kreation',r.kreation,v => { r.kreation = v; document.getElementById('kopfname').textContent = v || 'Neue Kreation'; }),
+      f, extraF, trichinen, m, extraM,
+      el('div',{className:'info'}, el('b',{},'So geht’s: '),'Kreuze an, was in deine Wildwurst kommt, und notiere die Mengen möglichst exakt in Gramm. Diese Liste ist eine Ideensammlung – Salzmenge, Fettanteil und Herstellungsablauf müssen zu einer geprüften Grundrezeptur passen. Erst eine kleine Probecharge würzen, braten und vollständig durchgaren!'),
+      weiter('zutaten','Zu den Zutaten')];
+  },
+  zutaten(){
+    const bloecke = ABSCHNITTE.map(([t,u,zs],i) => {
+      const z = el('span',{className:'zahl'}), zaehlen = () => { const n = zs.filter(s => r.zutaten[ohneStern(s)]?.an).length; z.textContent = n; z.hidden = !n; };
+      const zeilen = zs.map(s => {
+        const n = ohneStern(s), w = () => r.zutaten[n] ||= {an:false,g:''};
+        const h = el('input',{type:'checkbox',checked:!!r.zutaten[n]?.an,onchange:e => { w().an = e.target.checked; zutatGeaendert(); zaehlen(); }});
+        const zeile = el('div',{className:'zeile'}, el('label',{},h,s), gramm(n,r.zutaten[n]?.g || '',v => { const x = w(); x.g = v; if (v && !x.an) { x.an = h.checked = true; zutatGeaendert(); zaehlen(); } speichern(); }));
+        zeile.dataset.name = s.toLowerCase(); return zeile;
+      });
+      zaehlen();
+      return el('details',{open:offen.has(i),ontoggle:e => { if (!suche.value) e.target.open ? offen.add(i) : offen.delete(i); }}, el('summary',{}, el('span',{className:'nr'},i+1), el('span',{},t), z), el('p',{className:'unter'},u), el('div',{},zeilen));
+    });
+    const suche = el('input',{type:'search',placeholder:'Zutat suchen …','aria-label':'Zutat suchen',oninput:() => {
+      const q = suche.value.trim().toLowerCase();
+      bloecke.forEach((b,i) => { let treffer = 0; b.querySelectorAll('.zeile').forEach(z => { const ja = z.dataset.name.includes(q); z.style.display = ja ? '' : 'none'; treffer += ja; });
+        b.style.display = treffer ? '' : 'none'; b.open = q ? true : offen.has(i); });
+    }});
+    const eigene = el('div',{});
+    const eigeneZeigen = fokus => {
+      eigene.replaceChildren(...r.eigene.map((e,i) => el('div',{className:'zeile'},
+        el('input',{type:'text',value:e.name,maxLength:50,placeholder:'Eigene Zutat','aria-label':'Eigene Zutat ' + (i+1),style:'flex:1;min-width:0',oninput:x => { e.name = x.target.value; zutatGeaendert(); }}),
+        gramm(e.name || 'eigene Zutat',e.g,v => { e.g = v; speichern(); }),
+        el('button',{className:'weg','aria-label':'Eigene Zutat ' + (i+1) + ' entfernen',onclick:() => { r.eigene.splice(i,1); zutatGeaendert(); eigeneZeigen(); }},'×'))));
+      if (fokus) eigene.lastElementChild.querySelector('input').focus();
+    };
+    eigeneZeigen();
+    return [el('div',{className:'feld'},suche), ...bloecke,
+      el('h2',{},'6 · Eigene Zutaten'), el('p',{className:'unter'},'Platz für deine Geheimzutaten, frische Kräuter oder eigene Gewürzmischungen.'), eigene,
+      el('button',{className:'knopf hell',onclick:() => { r.eigene.push({id:neueId(),name:'',g:''}); speichern(); eigeneZeigen(true); }},'+ Eigene Zutat'),
+      el('p',{className:'unter'},'* Hier besonders auf Allergene, Dosierung oder Verarbeitung achten.'), weiter('mischung','Zu meiner Mischung')];
+  },
+  mischung(){
+    const l = gewaehlt(), summe = l.reduce((s,z) => s + z.g,0), m = mengeGramm();
+    return [el('h2',{},'Meine Mischung'), el('p',{className:'unter'},'Deine Rezeptur, automatisch aus den Zutaten übernommen.'),
+      l.length ? el('table',{}, el('thead',{},el('tr',{},el('th',{},'Zutat'),el('th',{},'Menge'))), el('tbody',{},
+        l.map(z => el('tr',{},el('td',{},z.name),el('td',{className:z.g ? '' : 'fehlt'},z.g ? schoen(z.g) + ' g' : 'Menge fehlt'))),
+        el('tr',{},el('td',{},el('b',{},'Zutaten zusammen')),el('td',{},el('b',{},schoen(summe) + ' g'))),
+        m > 0 && el('tr',{},el('td',{},'Fleisch'),el('td',{},schoen(m) + ' g'))))
+        : el('div',{className:'info'},'Noch keine Zutaten gewählt.'),
+      el('div',{style:'height:20px'}),
+      auswahl('Schärfegrad',SCHAERFE,w => r.schaerfe === w,w => r.schaerfe = w), auswahl('Geschmacksprofil',PROFIL,w => r.profil.includes(w),(w,an) => umschalten('profil',w,an),true),
+      weiter('verkosten','Zur Verkostung')];
+  },
+  verkosten(){
+    return [el('h2',{},'Verkostungsnotizen'), ...NOTIZEN.map(([k,t]) => feldText(t,r.notizen[k] || '',v => r.notizen[k] = v,{lang:true,max:2000})),
+      el('h2',{},'Eure Wildwurst-Awards'), auswahl('Abstimmung der Runde',AWARDS,w => r.awards.includes(w),(w,an) => umschalten('awards',w,an),true), weiter('etikett','Zum Etikett')];
+  },
+  etikett(){
+    const auto = automatisch(), l = gewaehlt(), tipps = l.filter(z => z.eigen || PRUEFEN[z.name]);
+    const ok = el('input',{type:'checkbox',checked:r.geprueft,onchange:e => { r.geprueft = e.target.checked; speichern(); etikettNeu(); }});
+    const zurueck = () => { r.geprueft = ok.checked = false; speichern(); etikettNeu(); };
+    const warnung = el('p',{className:'fehlt'}), warnen = () => { const w = ALLERGENE.filter(a => auto.has(a) && !hatAllergen(a,auto)); warnung.textContent = w.length ? 'Abgewählt, obwohl laut Zutaten wahrscheinlich enthalten: ' + w.join(', ') : ''; };
+    warnen();
+    const hin = feldText('Sonstiges / Hinweise',r.hinweise,v => { r.hinweise = v; zurueck(); },{max:120});
+    return [el('h2',{},'Dein Wurst-Etikett'), el('canvas',{id:'vorschau',role:'img','aria-label':'Vorschau des Etiketts'}), el('p',{id:'eng',className:'fehlt'}),
+      el('div',{className:'wahl nach'}, el('label',{}, el('input',{type:'checkbox',checked:r.mitMengen,onchange:e => { r.mitMengen = e.target.checked; speichern(); etikettNeu(); }}),'Gramm-Mengen aufs Etikett')),
+      el('h2',{},'Allergene prüfen'), el('p',{className:'unter'},'Passend zu deinen Zutaten vorausgewählt. Das ist nur eine Hilfe, bitte selbst prüfen und ergänzen.'),
+      auswahl('Enthalten',ALLERGENE,a => hatAllergen(a,auto),(a,an) => { r.allergene[a] = an; warnen(); zurueck(); },true), warnung, hin,
+      tipps.length > 0 && el('div',{className:'info'}, el('b',{},'Bitte genau hinschauen:'), el('ul',{}, tipps.map(z => el('li',{},el('b',{},z.name + ': '),z.eigen ? 'eigene Zutat – Allergene selbst eintragen' : PRUEFEN[z.name])))),
+      el('div',{className:'wahl'}, el('label',{}, ok, 'Ich habe die Allergene geprüft.')),
+      el('div',{style:'height:16px'}),
+      auswahl('Papier im Drucker',[['A5','A5'],['A4','A4 zum Ausschneiden']],w => papier === w,papierSetzen),
+      el('button',{id:'drucken',className:'knopf',onclick:() => APPLE ? pdfAbgeben() : window.print()},'Etikett drucken'),
+      APPLE && el('p',{className:'unter'},'Im nächsten Fenster auf „Drucken“ tippen und dort dasselbe Papierformat wählen.'),
+      el('button',{id:'pdf',className:'knopf hell',onclick:pdfAbgeben},'Als PDF teilen oder sichern'),
+      el('div',{className:'info'}, el('b',{},'Wichtige Sicherheitshinweise: '),'Wildfleisch durchgehend gekühlt und hygienisch verarbeiten. Bei Wildschwein muss vor dem Verzehr eine amtliche Trichinenuntersuchung mit negativem Ergebnis vorliegen. Wildwurst vollständig durchgaren; nicht roh probieren. Bei Unsicherheit zur Verarbeitung und Kerntemperatur fachkundige oder amtliche Beratung einholen. Zutaten wie Senf, Soja, Milch, Nüsse und Gluten sowie mögliche Kreuzkontakte deutlich kennzeichnen. Alkoholhaltige Zutaten und Allergene in der Rezeptur notieren. Diese Checkliste ist eine Ideensammlung und kein geprüftes Rezept.')];
+  }
+};
+
+// ---------- Etikett zeichnen (A5 quer, 210 x 148 mm, 300 Punkte je Zoll) ----------
+const K = 300/25.4, SERIF = 'Georgia,"Noto Serif",serif', SANS = 'Arial,Helvetica,sans-serif';
+const logo = new Image(); logo.onload = () => { if (document.getElementById('vorschau')) etikettNeu(); }; logo.src = 'logo.png';
+function etikettNeu(){
+  const c = document.getElementById('vorschau'); if (!c) return;
+  const passt = zeichnen(c), da = logo.complete && logo.naturalWidth > 0;
+  document.getElementById('eng').textContent = passt ? '' : 'Es passt nicht alles aufs Etikett. Bitte die Gramm-Mengen ausblenden oder Zutaten kürzen.';
+  const frei = r.geprueft && passt && da;
+  document.getElementById('drucken').disabled = document.getElementById('pdf').disabled = !frei;
+  if (frei) druck.replaceChildren(el('img',{src:c.toDataURL('image/jpeg',.93),alt:'Wurst-Etikett'})); else druck.textContent = LEERDRUCK;
+}
+function zeichnen(c){
+  c.width = Math.round(210*K); c.height = Math.round(148*K);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.textBaseline = 'alphabetic';
+  const GR = '#283224', RO = '#932f27', LI = '#b9b19c'; let alles = true;
+  const schrift = (mm,stil,fam) => x.font = `${stil} ${mm*K}px ${fam}`;
+  const breite = t => x.measureText(t).width/K;
+  const rahmen = (a,b,w,h,f,d) => { x.strokeStyle = f; x.lineWidth = d*K; x.strokeRect(a*K,b*K,w*K,h*K); };
+  const linie = (a,b,a2,b2,f = LI,d = .25) => { x.strokeStyle = f; x.lineWidth = d*K; x.beginPath(); x.moveTo(a*K,b*K); x.lineTo(a2*K,b2*K); x.stroke(); };
+  const satz = (t,a,b,mm,o = {}) => { x.fillStyle = o.f || '#1e1e18'; x.textAlign = o.mitte ? 'center' : 'left';
+    let g = mm; schrift(g,o.stil || '',o.fam || SERIF); const w = breite(t); if (o.w && w > o.w) { g = mm*o.w/w*.995; schrift(g,o.stil || '',o.fam || SERIF); }
+    x.fillText(t,a*K,b*K); return breite(t); };
+  const kopf = (t,a,b) => satz(t,a,b,2.8,{stil:'bold',fam:SANS,f:GR});
+  const block = (t,a,b,w,h,max,min) => { // verkleinert die Schrift, bis alles hineinpasst
+    let zeilen, g = max;
+    for (;; g -= .1) {
+      schrift(g,'',SERIF); zeilen = []; let z = '';
+      for (let wort of t.split(/\s+/).filter(Boolean)) {
+        while (breite(wort) > w) { let n = wort.length; while (n > 1 && breite(wort.slice(0,n)) > w) n--; if (z) { zeilen.push(z); z = ''; } zeilen.push(wort.slice(0,n)); wort = wort.slice(n); }
+        const neu = z ? z + ' ' + wort : wort; if (breite(neu) > w) { zeilen.push(z); z = wort; } else z = neu;
+      }
+      if (z) zeilen.push(z);
+      if (zeilen.length*g*1.28 <= h) break;
+      if (g - .1 < min) { alles = false; zeilen = zeilen.slice(0,Math.floor(h/(g*1.28))); break; }
+    }
+    x.fillStyle = '#1e1e18'; x.textAlign = 'left'; zeilen.forEach((z,i) => x.fillText(z,a*K,(b + g + i*g*1.28)*K));
+  };
+  const kasten = (t,an,a,b,w) => { rahmen(a,b-3.1,3.4,3.4,GR,.3); if (an) { linie(a+.6,b-1.4,a+1.5,b-.4,GR,.65); linie(a+1.5,b-.4,a+3,b-2.7,GR,.65); } return a + 4.8 + satz(t,a+4.8,b,3.7,{w}) + 4.5; };
+
+  x.setLineDash([2.4*K,1.6*K]); rahmen(5,5,200,138,RO,.5); x.setLineDash([]);
+  satz('✂\uFE0E  ENTLANG DER GESTRICHELTEN LINIE AUSSCHNEIDEN & AUF DIE VERPACKUNG KLEBEN  ✂\uFE0E',105,10.7,2.9,{mitte:true,stil:'bold',fam:SANS,f:RO});
+  rahmen(9,13.5,192,126.5,GR,.7); rahmen(10.4,14.9,189.2,123.7,GR,.25);
+  if (logo.complete && logo.naturalWidth) x.drawImage(logo,14*K,17*K,37*K,37*341/512*K);
+  satz('BRADY BUTCHERY  •  HANDGEMACHTE WILDWURST',55,23,3.3,{stil:'bold',fam:SANS,f:RO});
+  satz('SONDEREDITION • EIGENE REZEPTUR',55,31,7,{stil:'bold',f:GR,w:140});
+  satz('Frisch gewürzt & abgefüllt beim Wild-Wurst-Event',55,37.5,3.9,{stil:'italic',f:'#4c4b43'});
+  linie(14,43.5,196,43.5,GR,.35);
+  rahmen(14,46,182,84,LI,.25); linie(14,60,196,60); linie(14,74.5,196,74.5); linie(14,111,196,111); linie(116,46,116,74.5);
+  kopf('NAME DER KREATION:',16,50.3); satz(r.kreation.trim(),16,57,5,{stil:'bold',w:98});
+  kopf('WURSTMEISTER/IN (NAME):',118,50.3); satz(r.name.trim(),118,57,4.6,{w:76});
+  kopf('WILDFLEISCH & MENGE:',16,64.5);
+  const m = mengeGramm(), mt = m > 0 ? schoen(m) + ' g' : '';
+  if (r.fleisch === 'anderes') { kasten(r.fleischText.trim() || 'Anderes',true,16,71.2,60); satz(mt,112 - 22,71.2,3.9,{stil:'bold',w:22}); }
+  else { let a = kasten('Reh',r.fleisch === 'Reh',16,71.2); a = kasten('Wildschwein',r.fleisch === 'Wildschwein',a,71.2); a = kasten('Mix',r.fleisch === 'Reh + Wildschwein',a,71.2); satz(mt,a,71.2,3.9,{stil:'bold',w:114 - a}); }
+  kopf('HERSTELLUNGSDATUM & SCHÄRFE:',118,64.5);
+  satz([datumText(r.datum),r.schaerfe && 'Schärfe: ' + r.schaerfe].filter(Boolean).join('  •  '),118,71.2,4,{w:76});
+  kopf('VERWENDETE GEWÜRZE & ZUTATEN:',16,79);
+  block(gewaehlt().map(z => z.name + (r.mitMengen && z.g ? ' ' + schoen(z.g) + '\u00a0g' : '')).join('  •  '),16,80.3,178,29.5,4.6,2.1);
+  kopf('ENTHALTENE ALLERGENE / HINWEISE:',16,115.5);
+  const auto = automatisch(); let a = 16; for (const n of ALLERGENE) a = kasten(n,hatAllergen(n,auto),a,121.3);
+  const so = sonstiges(); if (so) block('Sonstiges: ' + so,16,122.6,178,6.8,3.7,2.1);
+  satz('Gekühlt lagern  •  Vor dem Verzehr vollständig durchgaren!',105,135.6,3.4,{mitte:true,stil:'bold',fam:SANS});
+  return alles;
+}
+
+// ---------- PDF und Weitergeben ----------
+const pdfAbgeben = () => abgeben(new File([pdf()],'Etikett-' + (r.kreation || 'Wildwurst').replace(/[^\p{L}\p{N}]+/gu,'-') + '-' + papier + '.pdf',{type:'application/pdf'}));
+function pdf(){
+  const c = document.getElementById('vorschau'), bild = Uint8Array.from(atob(c.toDataURL('image/jpeg',.93).split(',')[1]),z => z.charCodeAt(0));
+  const enc = new TextEncoder(), teile = [], pos = []; let n = 0;
+  const dazu = t => { const b = typeof t === 'string' ? enc.encode(t) : t; teile.push(b); n += b.length; };
+  const objekt = (nr,...t) => { pos[nr] = n; dazu(nr + ' 0 obj\n'); t.forEach(dazu); dazu('\nendobj\n'); };
+  const W = 595.28, E = 419.53, H = papier === 'A4' ? 841.89 : E, inhalt = `q ${W} 0 0 ${E} 0 ${(H-E).toFixed(2)} cm /B Do Q`;
+  dazu('%PDF-1.4\n');
+  objekt(1,'<</Type/Catalog/Pages 2 0 R>>'); objekt(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  objekt(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</B 5 0 R>>>>/Contents 4 0 R>>`);
+  objekt(4,`<</Length ${inhalt.length}>>stream\n${inhalt}\nendstream`);
+  objekt(5,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bild.length}>>stream\n`,bild,'\nendstream');
+  const start = n; dazu('xref\n0 6\n0000000000 65535 f \n' + [1,2,3,4,5].map(i => String(pos[i]).padStart(10,'0') + ' 00000 n \n').join('') + `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`);
+  return new Blob(teile,{type:'application/pdf'});
+}
+async function abgeben(datei){
+  if (navigator.canShare?.({files:[datei]})) { try { await navigator.share({files:[datei]}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(datei); el('a',{href:url,download:datei.name}).click(); setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+zeigen();
+</script>
+</body>
+</html>
